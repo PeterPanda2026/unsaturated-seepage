@@ -1,0 +1,136 @@
+{
+  "reference": {
+    "front_z": 43.45225570754886,
+    "mb_ratio": 0.9999999999777903,
+    "infiltration": 4.115936146017651
+  },
+  "rows": [
+    {
+      "form": "mixed",
+      "dt": 10.0,
+      "converged": true,
+      "mb_ratio": 1.0000000000671396,
+      "front_z": 42.93125268016212,
+      "front_err": -0.5210030273867403,
+      "mean_abs_err_h": 5.991536777327493,
+      "infiltration": 4.13642541223018,
+      "storage": 4.1363981349117065,
+      "iterations": 29361,
+      "cpu_s": 57.054189920425415
+    },
+    {
+      "form": "mixed",
+      "dt": 30.0,
+      "converged": true,
+      "mb_ratio": 0.9999999998850357,
+      "front_z": 42.935591724536486,
+      "front_err": -0.5166639830123714,
+      "mean_abs_err_h": 5.95551058665654,
+      "infiltration": 4.13573011346423,
+      "storage": 4.135702835392582,
+      "iterations": 12691,
+      "cpu_s": 24.813108205795288
+    },
+    {
+      "form": "mixed",
+      "dt": 120.0,
+      "converged": true,
+      "mb_ratio": 0.9999999998664655,
+      "front_z": 42.94143757216322,
+      "front_err": -0.5108181353856409,
+      "mean_abs_err_h": 5.900623657749524,
+      "infiltration": 4.133557817026053,
+      "storage": 4.133530538877894,
+      "iterations": 4936,
+      "cpu_s": 9.969903469085693
+    },
+    {
+      "form": "mixed",
+      "dt": 600.0,
+      "converged": true,
+      "mb_ratio": 0.9999999996075498,
+      "front_z": 42.89465932848158,
+      "front_err": -0.5575963790672773,
+      "mean_abs_err_h": 6.321943478313524,
+      "infiltration": 4.127478442088239,
+      "storage": 4.12745116287223,
+      "iterations": 2063,
+      "cpu_s": 3.852264642715454
+    },
+    {
+      "form": "h",
+      "dt": 10.0,
+      "converged": true,
+      "mb_ratio": 0.9802365897302854,
+      "front_z": 43.01397279388242,
+      "front_err": -0.43828291366644123,
+      "mean_abs_err_h": 5.319641662914059,
+      "infiltration": 4.213962578139194,
+      "storage": 4.13065356834834,
+      "iterations": 139499,
+      "cpu_s": 284.4753680229187
+    },
+    {
+      "form": "h",
+      "dt": 30.0,
+      "converged": true,
+      "mb_ratio": 0.9588245300315366,
+      "front_z": 43.15494753722587,
+      "front_err": -0.2973081703229852,
+      "mean_abs_err_h": 4.1871979142027405,
+      "infiltration": 4.296053599732872,
+      "storage": 4.119135419325815,
+      "iterations": 51282,
+      "cpu_s": 96.73476076126099
+    },
+    {
+      "form": "h",
+      "dt": 120.0,
+      "converged": true,
+      "mb_ratio": 0.9030916218310889,
+      "front_z": 43.718351895361785,
+      "front_err": 0.2660961878129271,
+      "mean_abs_err_h": 3.0710066442020603,
+      "infiltration": 4.508787576818236,
+      "storage": 4.071823651072063,
+      "iterations": 14473,
+      "cpu_s": 29.832092761993408
+    },
+    {
+      "form": "h",
+      "dt": 600.0,
+      "converged": true,
+      "mb_ratio": 0.7659563030219402,
+      "front_z": 46.327582548740835,
+      "front_err": 2.8753268411919777,
+      "mean_abs_err_h": 24.947484076396737,
+      "infiltration": 5.050252944455876,
+      "storage": 3.8682521812143573,
+      "iterations": 3211,
+      "cpu_s": 5.895461797714233
+    }
+  ],
+  "checks": [
+    [
+      "mixed form converged for every dt",
+      true
+    ],
+    [
+      "mixed form mass balance ratio within 1e-4 of 1 for every dt (expected: = 1.00)",
+      true
+    ],
+    [
+      "h-form mass balance error grows with dt and exceeds 1% at the largest dt that converged (expected: h-form loses mass)",
+      true
+    ],
+    [
+      "mixed form dz=1 cm, dt=120 s: wetting front within 1 cm of reference (-0.51 cm)",
+      true
+    ],
+    [
+      "reference solution conserves mass (|MB-1| < 1e-4)",
+      true
+    ]
+  ],
+  "passed": true
+}

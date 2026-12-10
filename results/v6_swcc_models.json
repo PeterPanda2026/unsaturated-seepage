@@ -1,0 +1,156 @@
+{
+  "bc_fit": {
+    "theta_r": 0.061480873316622185,
+    "hb": 14.93709619569455,
+    "lam": 0.48715853853283003,
+    "r2": 0.9938682205694751
+  },
+  "fx_fit": {
+    "a": 22.623362108471433,
+    "n": 2.243456634837065,
+    "m": 0.5744758120485648,
+    "r2": 0.9993589438066696
+  },
+  "part1": {
+    "van Genuchten": {
+      "C_rel_err": 6.964263122414143e-09,
+      "theta0": 0.368,
+      "K0": 0.00922,
+      "theta_monotone": true,
+      "K_monotone": true
+    },
+    "Gardner": {
+      "C_rel_err": 1.9496983854032614e-09,
+      "theta0": 0.368,
+      "K0": 0.00922,
+      "theta_monotone": true,
+      "K_monotone": true
+    },
+    "Haverkamp": {
+      "C_rel_err": 3.062444512856353e-09,
+      "theta0": 0.287,
+      "K0": 0.00944,
+      "theta_monotone": true,
+      "K_monotone": true
+    },
+    "Brooks-Corey": {
+      "C_rel_err": 6.860399383377088e-11,
+      "theta0": 0.368,
+      "K0": 0.00922,
+      "theta_monotone": true,
+      "K_monotone": true
+    },
+    "Fredlund-Xing": {
+      "C_rel_err": 1.4991429783681556e-08,
+      "theta0": 0.368,
+      "K0": 0.00922,
+      "theta_monotone": true,
+      "K_monotone": true
+    }
+  },
+  "fx_theta_at_psi_max": 0.0,
+  "fx_k_err": 4.884981308350689e-15,
+  "part3": {
+    "van Genuchten FV": {
+      "front_z": 42.90684007796526,
+      "mb_ratio": 0.9999999998185418,
+      "infiltration": 4.136079372711465,
+      "steps": 1134,
+      "cpu_s": 13.548760890960693
+    },
+    "van Genuchten FE": {
+      "front_z": 42.82427542121552,
+      "mb_ratio": 0.9999999995943722,
+      "infiltration": 4.1365705115704685,
+      "steps": 1322,
+      "cpu_s": 8.900559425354004
+    },
+    "Brooks-Corey FV": {
+      "front_z": 34.90754094735246,
+      "mb_ratio": 0.9999999994987957,
+      "infiltration": 5.297292809400163,
+      "steps": 1111,
+      "cpu_s": 13.95675015449524
+    },
+    "Brooks-Corey FE": {
+      "front_z": 34.865034370324665,
+      "mb_ratio": 0.9999999995838635,
+      "infiltration": 5.297815844567983,
+      "steps": 1190,
+      "cpu_s": 6.898804426193237
+    },
+    "Fredlund-Xing FV": {
+      "front_z": 1.2651445118142943,
+      "mb_ratio": 0.999999994923726,
+      "infiltration": 9.057859488352115,
+      "steps": 934,
+      "cpu_s": 11.936850309371948
+    },
+    "Fredlund-Xing FE": {
+      "front_z": 1.3585680340833366,
+      "mb_ratio": 1.000000000689943,
+      "infiltration": 9.058504145319011,
+      "steps": 987,
+      "cpu_s": 7.127772331237793
+    }
+  },
+  "checks": [
+    [
+      "van Genuchten: C = dtheta/dh (max err / max C = 7.0e-09 < 1e-6), theta(0)=theta_s, K(0)=Ks, monotone",
+      true
+    ],
+    [
+      "Gardner: C = dtheta/dh (max err / max C = 1.9e-09 < 1e-6), theta(0)=theta_s, K(0)=Ks, monotone",
+      true
+    ],
+    [
+      "Haverkamp: C = dtheta/dh (max err / max C = 3.1e-09 < 1e-6), theta(0)=theta_s, K(0)=Ks, monotone",
+      true
+    ],
+    [
+      "Brooks-Corey: C = dtheta/dh (max err / max C = 6.9e-11 < 1e-6), theta(0)=theta_s, K(0)=Ks, monotone",
+      true
+    ],
+    [
+      "Fredlund-Xing: C = dtheta/dh (max err / max C = 1.5e-08 < 1e-6), theta(0)=theta_s, K(0)=Ks, monotone",
+      true
+    ],
+    [
+      "Fredlund-Xing theta(psi_max) = 0 (0.0e+00)",
+      true
+    ],
+    [
+      "FXH integral reproduces exact Brooks-Corey result (max rel err 4.9e-15 < 1e-6)",
+      true
+    ],
+    [
+      "Brooks-Corey and Fredlund-Xing fit the vG SWCC (R2 = 0.9939, 0.9994 > 0.99)",
+      true
+    ],
+    [
+      "van Genuchten: water balance closes in FV and FE (|MB-1| < 1e-4)",
+      true
+    ],
+    [
+      "van Genuchten: FV and FE wetting fronts agree within 1 cm (+0.08 cm)",
+      true
+    ],
+    [
+      "Brooks-Corey: water balance closes in FV and FE (|MB-1| < 1e-4)",
+      true
+    ],
+    [
+      "Brooks-Corey: FV and FE wetting fronts agree within 1 cm (+0.04 cm)",
+      true
+    ],
+    [
+      "Fredlund-Xing: water balance closes in FV and FE (|MB-1| < 1e-4)",
+      true
+    ],
+    [
+      "Fredlund-Xing: FV and FE wetting fronts agree within 1 cm (-0.09 cm)",
+      true
+    ]
+  ],
+  "passed": true
+}

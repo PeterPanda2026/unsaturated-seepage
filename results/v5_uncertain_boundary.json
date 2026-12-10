@@ -1,0 +1,89 @@
+{
+  "results": {
+    "FV": {
+      "err_a": 0.00019892641276064715,
+      "head_ctrl_a": false,
+      "q_a": 0.05,
+      "t_pond": 0.4081576700334996,
+      "q_b": 0.10000000073952443,
+      "mb_b": 1.0000001035765311,
+      "t_switch": 61.34686837721616,
+      "H_base_at_switch": 12.0,
+      "q_c_final": 0.01999999999999929,
+      "mb_c": 1.0000000000010254,
+      "cpu_s": 12.65730619430542
+    },
+    "FE": {
+      "err_a": 0.0006691090444451153,
+      "head_ctrl_a": false,
+      "q_a": 0.05,
+      "t_pond": 0.40089445267548274,
+      "q_b": 0.10000000197384468,
+      "mb_b": 1.0000001466473498,
+      "t_switch": 61.34686837721616,
+      "H_base_at_switch": 12.0,
+      "q_c_final": 0.019999999999952514,
+      "mb_c": 0.9999999999976615,
+      "cpu_s": 6.572548866271973
+    }
+  },
+  "checks": [
+    [
+      "FV (a) surface stays flux-controlled, inflow = q",
+      true
+    ],
+    [
+      "FV (a) steady profile matches analytical (max err 2.0e-04 m < 0.01 m)",
+      true
+    ],
+    [
+      "FV (b) ponds and steady infiltration = Ks within 0.5% (0.10000)",
+      true
+    ],
+    [
+      "FV (c) no switch before base head reaches surface (H_base=12.000 >= 10.0)",
+      true
+    ],
+    [
+      "FV (c) final exfiltration exact within 0.5% (0.02000)",
+      true
+    ],
+    [
+      "FV (b),(c) mass balance ratio within 1e-5 of 1",
+      true
+    ],
+    [
+      "FE (a) surface stays flux-controlled, inflow = q",
+      true
+    ],
+    [
+      "FE (a) steady profile matches analytical (max err 6.7e-04 m < 0.01 m)",
+      true
+    ],
+    [
+      "FE (b) ponds and steady infiltration = Ks within 0.5% (0.10000)",
+      true
+    ],
+    [
+      "FE (c) no switch before base head reaches surface (H_base=12.000 >= 10.0)",
+      true
+    ],
+    [
+      "FE (c) final exfiltration exact within 0.5% (0.02000)",
+      true
+    ],
+    [
+      "FE (b),(c) mass balance ratio within 1e-5 of 1",
+      true
+    ],
+    [
+      "FV and FE ponding times agree within 5% (0.408 vs 0.401 d)",
+      true
+    ],
+    [
+      "FV and FE exfiltration start times agree within 5% (61.35 vs 61.35 d)",
+      true
+    ]
+  ],
+  "passed": true
+}

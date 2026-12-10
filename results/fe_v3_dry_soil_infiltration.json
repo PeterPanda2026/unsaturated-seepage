@@ -1,0 +1,86 @@
+{
+  "reference": {
+    "front_z": 43.285558894948686,
+    "mb_ratio": 1.0000000000696796
+  },
+  "fv_reference_front": 43.45225570754886,
+  "rows": [
+    {
+      "form": "mixed",
+      "dt": 30.0,
+      "converged": true,
+      "mb_ratio": 1.0000000001843403,
+      "front_z": 42.84210530373432,
+      "front_err": -0.44345359121436445,
+      "cpu_s": 13.989898443222046
+    },
+    {
+      "form": "mixed",
+      "dt": 120.0,
+      "converged": true,
+      "mb_ratio": 1.0000000000180438,
+      "front_z": 42.84675607533786,
+      "front_err": -0.438802819610828,
+      "cpu_s": 5.501494646072388
+    },
+    {
+      "form": "mixed",
+      "dt": 600.0,
+      "converged": true,
+      "mb_ratio": 0.9999999998581923,
+      "front_z": 42.81886084991351,
+      "front_err": -0.466698045035173,
+      "cpu_s": 1.9969336986541748
+    },
+    {
+      "form": "h",
+      "dt": 30.0,
+      "converged": true,
+      "mb_ratio": 0.8719923309654466,
+      "front_z": 42.998339523001405,
+      "front_err": -0.2872193719472804,
+      "cpu_s": 46.634552240371704
+    },
+    {
+      "form": "h",
+      "dt": 120.0,
+      "converged": true,
+      "mb_ratio": 0.8333996494586569,
+      "front_z": 43.70830688599062,
+      "front_err": 0.4227479910419376,
+      "cpu_s": 12.334253787994385
+    },
+    {
+      "form": "h",
+      "dt": 600.0,
+      "converged": true,
+      "mb_ratio": 0.726201601339085,
+      "front_z": 46.33786164822711,
+      "front_err": 3.0523027532784255,
+      "cpu_s": 2.968217611312866
+    }
+  ],
+  "checks": [
+    [
+      "mixed form converged for every dt",
+      true
+    ],
+    [
+      "mixed form mass balance ratio within 1e-4 of 1",
+      true
+    ],
+    [
+      "h-form mass balance error grows with dt and exceeds 1%",
+      true
+    ],
+    [
+      "mixed dz=1 cm, dt=120 s front within 1 cm of FE reference (-0.44 cm)",
+      true
+    ],
+    [
+      "FE and FV reference wetting fronts agree within 1 cm (-0.17 cm)",
+      true
+    ]
+  ],
+  "passed": true
+}

@@ -1,0 +1,104 @@
+{
+  "q_exact": 4.8,
+  "soils": [
+    {
+      "q_in": 5.053753357082282,
+      "q_out": 5.053690669052359,
+      "exit_height": 4.5,
+      "seepage_outflow": 2.3359109702362613,
+      "alpha": 1.0,
+      "n": 2.5,
+      "rel_diff": 0.05286528272547564,
+      "cpu_s": 5.222597360610962
+    },
+    {
+      "q_in": 4.957777114488817,
+      "q_out": 4.957724489271316,
+      "exit_height": 4.5,
+      "seepage_outflow": 2.2419944166020604,
+      "alpha": 2.0,
+      "n": 3.0,
+      "rel_diff": 0.032870232185170156,
+      "cpu_s": 8.78666067123413
+    },
+    {
+      "q_in": 4.878457232315039,
+      "q_out": 4.878369414679247,
+      "exit_height": 4.25,
+      "seepage_outflow": 2.1605704454133763,
+      "alpha": 5.0,
+      "n": 4.0,
+      "rel_diff": 0.016345256732299918,
+      "cpu_s": 6.825340986251831
+    },
+    {
+      "q_in": 4.844826766329049,
+      "q_out": 4.844751242793761,
+      "exit_height": 4.25,
+      "seepage_outflow": 2.125473978627549,
+      "alpha": 10.0,
+      "n": 5.0,
+      "rel_diff": 0.00933890965188544,
+      "cpu_s": 20.13292646408081
+    }
+  ],
+  "grids": [
+    {
+      "q_in": 4.833521106001189,
+      "q_out": 4.833447326442152,
+      "exit_height": 4.5,
+      "seepage_outflow": 2.1149242169528035,
+      "nx": 20,
+      "nz": 24,
+      "rel_diff": 0.006983563750247779,
+      "cpu_s": 3.3343687057495117
+    },
+    {
+      "q_in": 4.844826766329049,
+      "q_out": 4.844751242793761,
+      "exit_height": 4.25,
+      "seepage_outflow": 2.125473978627549,
+      "nx": 40,
+      "nz": 48,
+      "rel_diff": 0.00933890965188544,
+      "cpu_s": 16.426855325698853
+    },
+    {
+      "q_in": 4.844016902629491,
+      "q_out": 4.843930132790733,
+      "exit_height": 4.125,
+      "seepage_outflow": 2.1229035414636277,
+      "nx": 80,
+      "nz": 96,
+      "rel_diff": 0.009170188047810779,
+      "cpu_s": 66.82191562652588
+    }
+  ],
+  "checks": [
+    [
+      "inflow = outflow at steady state (|q_in - q_out| < 0.01% of q) for all soils",
+      true
+    ],
+    [
+      "variably saturated discharge >= exact for every soil (capillary flow adds discharge)",
+      true
+    ],
+    [
+      "discharge approaches exact monotonically as alpha increases",
+      true
+    ],
+    [
+      "alpha = 10 1/m: discharge within 2% of exact (+0.93%)",
+      true
+    ],
+    [
+      "alpha = 10 1/m: grid-converged (80x96 vs 40x48 differ by < 0.5%)",
+      true
+    ],
+    [
+      "a seepage face develops above the tailwater (exit point > H2)",
+      true
+    ]
+  ],
+  "passed": true
+}

@@ -1,0 +1,112 @@
+{
+  "q_exact": 4.8,
+  "soils": [
+    {
+      "q_in": 5.057491370349713,
+      "q_out": 5.057434761267457,
+      "q_seepage": 2.045875656790862,
+      "exit_height": 4.5,
+      "alpha": 1.0,
+      "n": 2.5,
+      "rel_diff": 0.05364403548952357,
+      "cpu_s": 5.651817083358765,
+      "q_fv": 5.053753357082282
+    },
+    {
+      "q_in": 4.9600167956906835,
+      "q_out": 4.959957439237883,
+      "q_seepage": 1.9506618339908766,
+      "exit_height": 4.25,
+      "alpha": 2.0,
+      "n": 3.0,
+      "rel_diff": 0.03333683243555918,
+      "cpu_s": 7.284927129745483,
+      "q_fv": 4.957777114488817
+    },
+    {
+      "q_in": 4.879213773433202,
+      "q_out": 4.879160210233213,
+      "q_seepage": 1.8673016083783396,
+      "exit_height": 4.0,
+      "alpha": 5.0,
+      "n": 4.0,
+      "rel_diff": 0.01650286946525048,
+      "cpu_s": 6.659846305847168,
+      "q_fv": 4.878457232315039
+    },
+    {
+      "q_in": 4.844675492265306,
+      "q_out": 4.8445946493111425,
+      "q_seepage": 1.8318091426551422,
+      "exit_height": 4.0,
+      "alpha": 10.0,
+      "n": 5.0,
+      "rel_diff": 0.009307394221938825,
+      "cpu_s": 28.78701949119568,
+      "q_fv": 4.844826766329049
+    }
+  ],
+  "grids": [
+    {
+      "q_in": 4.833905092533843,
+      "q_out": 4.833884387115895,
+      "q_seepage": 1.574911586911455,
+      "exit_height": 4.0,
+      "nx": 20,
+      "nz": 24,
+      "rel_diff": 0.007063560944550851,
+      "cpu_s": 2.106163501739502
+    },
+    {
+      "q_in": 4.844675492265306,
+      "q_out": 4.8445946493111425,
+      "q_seepage": 1.8318091426551422,
+      "exit_height": 4.0,
+      "nx": 40,
+      "nz": 48,
+      "rel_diff": 0.009307394221938825,
+      "cpu_s": 27.67957067489624
+    },
+    {
+      "q_in": 4.8441943878101,
+      "q_out": 4.84414133999373,
+      "q_seepage": 1.9627280368050406,
+      "exit_height": 4.125,
+      "nx": 80,
+      "nz": 96,
+      "rel_diff": 0.009207164127104317,
+      "cpu_s": 85.12968301773071
+    }
+  ],
+  "checks": [
+    [
+      "inflow = outflow (< 0.01% of q)",
+      true
+    ],
+    [
+      "discharge >= exact for every soil",
+      true
+    ],
+    [
+      "discharge approaches exact monotonically as alpha increases",
+      true
+    ],
+    [
+      "alpha = 10: within 2% of exact (+0.93%)",
+      true
+    ],
+    [
+      "alpha = 10: grid-converged (80x96 vs 40x48 < 0.5%)",
+      true
+    ],
+    [
+      "seepage face develops above tailwater",
+      true
+    ],
+    [
+      "FE and FV discharges agree within 1% for all soils (max 0.07%)",
+      true
+    ]
+  ],
+  "passed": true
+}
