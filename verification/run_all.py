@@ -1,6 +1,6 @@
 """Run the verification cases and write results/summary.md.
 
-Usage: python run_all.py [all|fv|fe]
+Usage: python run_all.py [all|fv|fe|3d]
 """
 import importlib
 import os
@@ -19,14 +19,20 @@ CASES = [
     ("fe_v4_rectangular_dam", "FEM: Rectangular dam vs exact"),
     ("v5_uncertain_boundary", "Uncertain (flux/head switching) boundary, FV + FEM (exact solutions)"),
     ("v6_swcc_models", "SWCC models: vG, Gardner, Haverkamp, Brooks-Corey, Fredlund-Xing (FV + FEM)"),
+    ("fe3_v1_unsaturated_3d", "3-D FEM: transient/steady unsaturated flow in a box (exact solution)"),
+    ("fe3_v2_boundaries_3d", "3-D FEM: seepage face (dam) and uncertain boundary (column)"),
 ]
 
 
 def main(which="all"):
-    """which: 'all', 'fv' (finite volume only) or 'fe' (finite element only).
-    FE cases 3 and 4 also compare against the FV results if those exist."""
-    cases = [c for c in CASES if which == "all" or c[0][:2] in ("v5", "v6")
-             or (which == "fe") == c[0].startswith("fe_")]
+    """which: 'all', 'fv' (finite volume only), 'fe' (2-D and 3-D finite
+    elements) or '3d' (3-D finite elements only). Comparison checks against
+    other runs (FE vs FV, 3-D vs 2-D) use their saved results if present."""
+    if which == "3d":
+        cases = [c for c in CASES if c[0].startswith("fe3_")]
+    else:
+        cases = [c for c in CASES if which == "all" or c[0][:2] in ("v5", "v6")
+                 or (which == "fe") == c[0].startswith("fe")]
     lines = ["# Verification summary", "", "| Case | Result | Time [s] |", "|---|---|---|"]
     all_ok = True
     for mod_name, title in cases:

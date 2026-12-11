@@ -42,8 +42,9 @@ SIDES = ("left", "right", "bottom", "top")
 class BC:
     """A boundary condition on (part of) one side of the domain.
 
-    value: number or callable f(x, z, t) -> array, evaluated at face centres.
-    where: optional callable f(x, z) -> bool mask restricting the segment.
+    value: number or callable f(x, z, t) -> array (3-D FEM: f(x, y, z, t)),
+           evaluated at face centres / boundary nodes.
+    where: optional callable f(x, z) -> bool mask (3-D FEM: f(x, y, z)).
     A side may be given a list of BCs; the first one whose ``where`` matches
     a face wins. Faces not covered by any BC are no-flow.
     """
@@ -96,11 +97,15 @@ class BC:
         """
         return cls(UNCERTAIN, q, where, h_max=h_max)
 
-    def values(self, x, z, t):
-        v = self.value(x, z, t) if callable(self.value) else np.full(x.shape, float(self.value))
-        v = np.broadcast_to(np.asarray(v, dtype=float), x.shape).copy()
+    def values(self, *args):
+        """Evaluate at points: values(x, z, t) in 2-D, values(x, y, z, t) in 3-D.
+        The last coordinate is always the elevation z."""
+        *coords, t = args
+        shape = np.shape(coords[0])
+        v = self.value(*coords, t) if callable(self.value) else np.full(shape, float(self.value))
+        v = np.broadcast_to(np.asarray(v, dtype=float), shape).copy()
         if self.total_head:
-            v = v - z
+            v = v - coords[-1]
         return v
 
 
@@ -510,7 +515,9 @@ class RichardsSolver:
             th, K, _ = self.props(h)
             _, fin, bflux = self._assemble(h, K, self._boundary_state(t))
             through = sum(np.abs(v).sum() for v in bflux.values())
-            rel = np.abs(fin).sum() / max(through, 1e-300)
+            # floor for no-flow equilibria (zero throughput): conductance x domain height
+            floor = 1e-8 * np.sum(self._mean(K[self.ca], K[self.cb]) * self.cT) * max(np.ptp(self.g.z), 1e-300)
+            rel = np.abs(fin).sum() / max(through, floor, 1e-300)
             if verbose:
                 print(f"  pseudo step {k}: dt={dt:.3g} iters={nit} imbalance={rel:.2e}")
             if rel < rtol:

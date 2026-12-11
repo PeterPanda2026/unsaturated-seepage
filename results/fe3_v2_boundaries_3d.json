@@ -1,0 +1,90 @@
+{
+  "dam": {
+    "q_in": 4.8446802085564995,
+    "q_out": 4.844597965348457,
+    "exit_height": 4.0,
+    "nodes": 6027,
+    "elements": 23040,
+    "solver": "cg",
+    "rel_exact": 0.0093083767826041,
+    "q_fe2d": 4.844675492265306,
+    "cpu_s": 110.52330327033997
+  },
+  "heavy_rain": {
+    "t_pond": 0.3917658284941451,
+    "q_steady": 0.10000000197366204,
+    "mb": 1.0000001406718104,
+    "cpu_s": 5.481661796569824
+  },
+  "ponding_refinement": [
+    {
+      "nz": 100,
+      "t_2d": 0.4000182001162621,
+      "t_3d": 0.38573068680476597,
+      "rel_diff": -0.03571715813766374
+    },
+    {
+      "nz": 200,
+      "t_2d": 0.40049386339465753,
+      "t_3d": 0.395948224633841,
+      "rel_diff": -0.011350083425216262
+    },
+    {
+      "nz": 400,
+      "t_2d": 0.4039230291409829,
+      "t_3d": 0.40009867979231223,
+      "rel_diff": -0.009468015123583862
+    }
+  ],
+  "rising_water_table": {
+    "t_switch": 61.34686837721616,
+    "H_base_at_switch": 12.0,
+    "q_final": 0.020000000000084818,
+    "q_exact": 0.02,
+    "mb": 1.0000000000083,
+    "cpu_s": 2.2398228645324707
+  },
+  "checks": [
+    [
+      "(A) dam discharge within 1.5% of exact (+0.93%)",
+      true
+    ],
+    [
+      "(A) dam inflow = outflow within 1e-4",
+      true
+    ],
+    [
+      "(B) surface ponds and steady infiltration = Ks within 0.5%",
+      true
+    ],
+    [
+      "(C) no switch before base head reaches surface",
+      true
+    ],
+    [
+      "(C) final exfiltration exact within 0.5% (0.02000)",
+      true
+    ],
+    [
+      "(B),(C) mass balance ratio within 1e-5 of 1",
+      true
+    ],
+    [
+      "(B) 3-D/2-D ponding-time gap shrinks with refinement (3.57%, 1.14%, 0.95%)",
+      true
+    ],
+    [
+      "(B) 3-D and 2-D ponding times agree within 1.5% on the finest column (0.95%)",
+      true
+    ],
+    [
+      "(A) 3-D and 2-D FE dam discharges agree within 0.1% (4.84468 vs 4.84468)",
+      true
+    ],
+    [
+      "(C) 3-D and 2-D FE switching times agree within 2% (61.35 vs 61.35 d)",
+      true
+    ]
+  ],
+  "passed": true
+}

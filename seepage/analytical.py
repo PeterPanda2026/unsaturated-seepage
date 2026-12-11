@@ -83,3 +83,32 @@ def dam_discharge_exact(K, H1, H2, L):
     The Dupuit formula is exact for this geometry, including the free
     surface and seepage face (classical result of seepage theory)."""
     return K * (H1 ** 2 - H2 ** 2) / (2.0 * L)
+
+
+def unsaturated_3d(x, y, z, t, a, b, L, alpha, Ks, theta_r, theta_s, hr, n_terms=400):
+    """Exact 3-D transient/steady unsaturated flow in a box (Gardner soil).
+
+    Box 0<=x<=a, 0<=y<=b, 0<=z<=L (z upward). h = hr on the base and the four
+    sides; on the top h = (1/alpha) ln[ur + (1 - ur) sin(pi x/a) sin(pi y/b)],
+    ur = exp(alpha hr). Initial condition h = hr. ``t=None`` gives the steady
+    state. Same derivation as ``unsaturated_2d`` with the single Fourier mode
+    sin(pi x/a) sin(pi y/b), i.e. beta^2 = (pi/a)^2 + (pi/b)^2.
+    """
+    x, y, z = (np.asarray(v, dtype=float) for v in (x, y, z))
+    ur = np.exp(alpha * hr)
+    gam = np.sqrt(0.25 * alpha ** 2 + (np.pi / a) ** 2 + (np.pi / b) ** 2)
+    amp = np.exp(0.5 * alpha * L) * (1.0 - ur)
+    psi = amp * np.sinh(gam * z) / np.sinh(gam * L)
+    if t is not None and np.isfinite(t):
+        D = Ks / (alpha * (theta_s - theta_r))
+        k = np.arange(1, n_terms + 1)
+        mu = k * np.pi / L
+        coef = 2.0 * mu * (-1.0) ** k * amp / (L * (gam ** 2 + mu ** 2)) * np.exp(-D * (gam ** 2 + mu ** 2) * t)
+        psi = psi + (np.sin(np.outer(z.ravel(), mu)) @ coef).reshape(z.shape)
+    u = ur + np.sin(np.pi * x / a) * np.sin(np.pi * y / b) * np.exp(-0.5 * alpha * z) * psi
+    return np.log(np.maximum(u, 1e-300)) / alpha
+
+
+def unsaturated_3d_top_head(x, y, a, b, alpha, hr):
+    ur = np.exp(alpha * hr)
+    return np.log(ur + (1.0 - ur) * np.sin(np.pi * np.asarray(x) / a) * np.sin(np.pi * np.asarray(y) / b)) / alpha

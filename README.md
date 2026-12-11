@@ -1,11 +1,13 @@
 # Saturated–unsaturated seepage solver (Richards equation)
 
-Python solvers for variably saturated groundwater flow (seepage) in a 1-D soil column or a
-2-D vertical section, in two independent discretisations:
+Python solvers for variably saturated groundwater flow (seepage) in a 1-D soil column, a
+2-D vertical section or a 3-D domain, in two independent discretisations:
 
-* **Finite volume (FV):** `RichardsSolver`, cell-centred, on a structured rectangular grid.
-* **Finite element (FEM):** `FERichardsSolver`, Galerkin with linear (P1) triangles, on
-  unstructured meshes, so sloping faces and irregular geometry are represented exactly.
+* **Finite volume (FV):** `RichardsSolver`, cell-centred, on a structured rectangular grid
+  (1-D and 2-D).
+* **Finite element (FEM):** `FERichardsSolver`, Galerkin with linear (P1) elements on
+  unstructured meshes: triangles in 2-D (`TriMesh`) and tetrahedra in 3-D (`TetMesh`), so
+  sloping faces and irregular geometry are represented exactly.
 
 Both solvers share the soil models and boundary-condition objects. Both are verified against
 the same exact analytical solutions and benchmark problems, and against each other.
@@ -19,7 +21,7 @@ unsaturated_seepage/
 │   │                        Brooks–Corey, Fredlund–Xing (+ Fredlund–Xing K)
 │   ├── mesh.py              structured x–z grid (1-D column = one cell wide)
 │   ├── solver.py            FV Richards solver, boundary conditions, steady/transient drivers
-│   ├── fem.py               FEM Richards solver + triangular mesh (TriMesh)
+│   ├── fem.py               FEM Richards solver (2-D and 3-D) + meshes (TriMesh, TetMesh)
 │   └── analytical.py        analytical solutions used for verification
 ├── verification/
 │   ├── v1_infiltration_1d.py         1-D transient infiltration (exact solution)
@@ -27,7 +29,11 @@ unsaturated_seepage/
 │   ├── v3_dry_soil_infiltration.py   infiltration into dry soil (mass-balance benchmark)
 │   ├── v4_rectangular_dam.py         dam with seepage face vs exact discharge
 │   ├── fe_v1 … fe_v4_*.py        the same four cases with the FEM solver (+ FE-vs-FV checks)
-│   └── run_all.py                runs everything (or `fv` / `fe` only), writes results/summary*.md
+│   ├── v5_uncertain_boundary.py      uncertain boundary, FV + FEM (exact answers)
+│   ├── v6_swcc_models.py             SWCC models, FV + FEM
+│   ├── fe3_v1_unsaturated_3d.py      3-D FEM vs exact 3-D solution
+│   ├── fe3_v2_boundaries_3d.py       3-D FEM seepage face and uncertain boundary
+│   └── run_all.py                runs everything (or `fv` / `fe` / `3d` only), writes results/summary*.md
 ├── examples/
 │   └── embankment_rainfall.py    FEM: sloped embankment, reservoir + rainfall (transient)
 └── results/                 figures (*.png), metrics (*.json), summary.md, run_all.log
@@ -39,8 +45,9 @@ Requirements: Python 3.9+, numpy, scipy, matplotlib (`pip install -r requirement
 cd verification; python run_all.py
 ```
 
-`python run_all.py fe` runs only the finite element cases; `python run_all.py fv` runs only the
-finite volume cases.
+`python run_all.py fe` runs only the finite element cases (2-D and 3-D), `python run_all.py fv`
+only the finite volume cases, and `python run_all.py 3d` only the 3-D cases. The full suite
+takes about 25 minutes on a desktop PC.
 
 ## Method
 
@@ -51,13 +58,20 @@ Mixed form of the Richards equation, with z positive upward and total head H = h
 * **Space, FV:** cell-centred finite volumes with two-point fluxes on a structured grid. Face
   conductivity uses the arithmetic mean by default (harmonic or geometric optional).
   Heterogeneous soils are handled per cell through a material index array.
-* **Space, FEM:** Galerkin P1 triangles with nodal unknowns. Element conductivity is the mean
-  of K at the three nodes; gravity enters through the total head H = h + z. The mass matrix is
+* **Space, FEM:** Galerkin P1 triangles (2-D) or tetrahedra (3-D) with nodal unknowns.
+  Element conductivity is the mean of K at the element's nodes; gravity enters through the
+  total head H = h + z, with z always the last (vertical) coordinate. The mass matrix is
   **lumped**, which prevents spurious oscillations at sharp
   wetting fronts in dry soil. Fluxes through prescribed-head and seepage nodes are the
   consistent nodal reactions, so the global water balance closes. Soils are assigned per
-  element. `TriMesh` can be built from any node/triangle arrays (e.g. an external mesher)
-  or with the built-in rectangle, column and mapped-trapezoid generators.
+  element. `TriMesh` and `TetMesh` can be built from any node/element arrays (e.g. from an
+  external mesher) or with the built-in generators: rectangle, column and mapped trapezoid in
+  2-D; box, column, structured (curvilinear) grid and extruded cross-section in 3-D (each
+  hexahedron split into 6 conforming tetrahedra).
+* **Linear solver, FEM:** the Picard matrix is symmetric positive definite. 2-D meshes and
+  small 3-D meshes use SciPy's direct sparse solver; 3-D meshes above 3000 nodes use
+  Jacobi-preconditioned conjugate gradients (`linear_solver="auto"`, or force `"direct"` /
+  `"cg"`). A 36,000-node 3-D steady problem solves in about a minute.
 * **Time:** backward Euler with adaptive steps driven by the iteration count, or a fixed dt.
 * **Nonlinearity:** modified Picard iteration in mixed form. The
   storage term is kept in θ form, so the scheme conserves mass exactly. A pure pressure-head
@@ -151,7 +165,27 @@ h, info = fe.solve_steady(np.minimum(8.0 - mesh.z, 0) - 0.5, dt0=0.01)
 print("discharge", info["bc_flux"][0])
 ```
 
-`examples/embankment_rainfall.py` extends this case: it adds 10 days of rainfall on the crest
+### Example (3-D finite element)
+
+In 3-D the `where` selectors take `(x, y, z)` and value callables take `(x, y, z, t)`; flux
+BCs select boundary triangles by their centroid.
+
+```python
+from seepage import TetMesh, FERichardsSolver, BC, VanGenuchten
+import numpy as np
+
+# 20 m x 10 m x 6 m block, water table at z = 2 m, rain on a 4 m x 4 m patch
+soil = VanGenuchten(theta_r=0.06, theta_s=0.40, alpha=2.0, n=2.0, Ks=0.5)
+mesh = TetMesh.box(20, 10, 6, nx=20, ny=10, nz=12)
+patch = lambda x, y, z: np.isclose(z, 6) & (abs(x - 10) <= 2) & (abs(y - 5) <= 2)
+bcs = [BC.total_head(2.0, where=lambda x, y, z: np.isclose(z, 0)),  # water table
+       BC.uncertain(q=0.3, where=patch)]                             # rain, may pond
+fe = FERichardsSolver(mesh, soil, bcs=bcs)
+r = fe.run(2.0 - mesh.z, t_end=5.0, dt0=0.01)
+print("mass balance", r.mass_balance_ratio)            # 1.0000000
+```
+
+`examples/embankment_rainfall.py` extends the 2-D case: it adds 10 days of rainfall on the crest
 and downstream slope, then 20 days of drying. The crest and slope are one **uncertain
 boundary**: rain where the surface is unsaturated, seepage where the water table reaches it. The phreatic surface and the seepage-face
 outflow rise and then recede, and the mass-balance ratio is 1.000000
@@ -221,6 +255,17 @@ Figures: `results/v1_infiltration_1d.png`, `v2_unsaturated_2d.png`, `v3_dry_soil
 `v4_rectangular_dam.png` and the matching `fe_*.png` files. Detailed metrics are in the
 matching `.json` files.
 
+### 3-D finite element solver (FE3-V1, FE3-V2)
+
+| # | Case | Reference | Key result | Status |
+|---|------|-----------|------------|--------|
+| FE3-V1 | 15.24 × 10 × 15.24 m box, dry initial state, top wetted to saturation at its centre (3-D version of V2) | exact 3-D series solution (transient and steady) | Steady error on 32³ (35,937 nodes) is 61 mm (0.4 % of \|hr\|); observed order 1.29 → 1.68 (tending to 2). Transient error on 24³ is at most 0.24 m, largest at t = 1 d, and falls with refinement (0.14 → 0.055 → 0.030 m RMS). Mass-balance ratio is 1.00000000. Direct and CG linear solvers agree to 2×10⁻¹⁴ m. | PASS |
+| FE3-V2 (A) | V4 dam extruded 1 m in y, no-flow end faces | exact discharge, 2-D FEM | Discharge +0.93 % above exact, the same as 2-D; it matches the 2-D FEM discharge on the same section mesh to 1×10⁻⁶ relative. Inflow equals outflow. | PASS |
+| FE3-V2 (B) | V5(b), heavy rain on a 3-D column with an uncertain surface | Ks, 2-D FEM | Ponds; steady infiltration 0.10000 = Ks. The ponding time converges toward the 2-D value with refinement (gap 3.6 % → 1.1 % → 0.95 % for nz = 100, 200, 400). | PASS |
+| FE3-V2 (C) | V5(c), water table rising under a 3-D column | exact final exfiltration, 2-D FEM | Switches at 61.35 d (same as 2-D), final exfiltration 0.02000 m/d (exact). Mass-balance ratio 1.0000000. | PASS |
+
+Figures: `results/fe3_v1_unsaturated_3d.png`, `results/fe3_v2_boundaries_3d.png`.
+
 ### Notes on the benchmarks
 
 * **V1 and V2** use the Gardner exponential soil model. With it, the transform u = e^{αh}
@@ -241,10 +286,12 @@ matching `.json` files.
 
 * The FV solver uses structured rectangular grids only, so sloping surfaces must be stepped.
   Use the FEM solver for irregular geometry.
-* There is no built-in unstructured mesh *generator*. `TriMesh` accepts any external
-  triangulation (e.g. from gmsh or triangle) and has mapped generators for simple shapes.
-* Linear systems use SciPy's direct sparse solver. Very large 2-D problems (above ~10⁵
-  unknowns) would need an iterative solver.
+* 3-D is available in the FEM solver only; the FV solver is 1-D/2-D.
+* There is no built-in unstructured mesh *generator*. `TriMesh` and `TetMesh` accept any
+  external mesh (e.g. from gmsh) and have mapped generators for simple shapes.
+* 2-D meshes always use the direct sparse solver, so very large 2-D problems (above ~10⁵
+  unknowns) are slow; pass `linear_solver="cg"` for those. Large 3-D problems (above ~10⁵
+  nodes) would benefit from a multigrid preconditioner.
 * Boundary selectors (`where`) are fixed in time; time-varying values are supported. A
   moving reservoir level against a slope must currently be expressed with time-dependent
   values (e.g. an uncertain boundary) rather than a moving `where`.

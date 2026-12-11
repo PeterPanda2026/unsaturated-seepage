@@ -58,7 +58,7 @@ res = solver.run(h_ss, T_END, dt0=0.01, t_out=t_out, dt_max=0.25, tol=1e-5)
 print(f"transient: {res.n_steps} steps, mass balance ratio {res.mass_balance_ratio:.6f}")
 print(f"  cumulative inflow: reservoir {res.inflow_cum[0]:.3f}, crest+slope (rain - seepage) "
       f"{res.inflow_cum[1]:.3f} m3/m; storage change {res.storage_change:.3f} m3/m")
-seep_len = float(np.sum(mesh.edge_lengths(solver._flux_edges)))
+seep_len = solver.flux_boundary_measure(1)
 print(f"  rainfall supplied {RAIN * T_RAIN * seep_len:.3f} m3/m on {seep_len:.1f} m of surface")
 
 fig, ax = plt.subplots(2, 1, figsize=(11, 8))
